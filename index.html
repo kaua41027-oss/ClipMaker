@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClipMaker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+        .glow-blue {
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+            filter: blur(120px);
+        }
+        .glow-purple {
+            background: radial-gradient(circle, rgba(147, 51, 234, 0.1) 0%, transparent 70%);
+            filter: blur(120px);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 relative overflow-x-hidden">
+    <!-- Gradient Glows -->
+    <div class="glow-blue absolute top-0 left-0 w-96 h-96 -translate-x-1/2 -translate-y-1/2"></div>
+    <div class="glow-purple absolute bottom-0 right-0 w-96 h-96 translate-x-1/2 translate-y-1/2"></div>
+
+    <!-- Navbar -->
+    <nav class="relative z-10 backdrop-blur-md bg-slate-900/20 border-b border-slate-800/50 py-6 px-8">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <h1 class="text-3xl font-bold tracking-tight text-slate-100">ClipMaker</h1>
+            <div class="flex items-center space-x-4">
+                <i data-lucide="scissors" class="w-8 h-8 text-indigo-400"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="relative z-10 max-w-7xl mx-auto px-8 py-24">
+        <!-- Hero Section -->
+        <section class="text-center mb-32">
+            <h2 class="text-5xl md:text-7xl font-bold tracking-tight text-slate-100 mb-8">
+                Transform Your Videos into
+                <span class="text-indigo-400">Viral Moments</span>
+            </h2>
+            <p class="text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                Upload your video, let AI find the most engaging clips, and share content that captivates your audience.
+            </p>
+        </section>
+
+        <!-- Bento Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-32">
+            <!-- API Key Input -->
+            <div class="md:col-span-2 lg:col-span-2 bg-slate-900/40 backdrop-blur-sm rounded-2xl p-8 border border-slate-800/50 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+                <div class="flex items-center mb-6">
+                    <i data-lucide="key" class="w-6 h-6 text-indigo-400 mr-3"></i>
+                    <h3 class="text-2xl font-bold text-slate-100">API Configuration</h3>
+                </div>
+                <p class="text-slate-400 mb-6">Enter your Gemini API key to enable AI-powered clip detection.</p>
+                <input id="apiKey" type="password" placeholder="Enter your Gemini API key"
+                       class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-300 outline-none">
+                <div id="apiKeyError" class="mt-2 text-sm text-rose-400 hidden">Please enter a valid API key</div>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="bg-slate-900/40 backdrop-blur-sm rounded-2xl p-8 border border-slate-800/50 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+                <div class="flex items-center mb-6">
+                    <i data-lucide="upload" class="w-6 h-6 text-indigo-400 mr-3"></i>
+                    <h3 class="text-2xl font-bold text-slate-100">Upload Video</h3>
+                </div>
+                <p class="text-slate-400 mb-6">Select and upload your video file for processing.</p>
+                <button id="uploadWidget" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center">
+                    <i data-lucide="cloud-upload" class="w-5 h-5 mr-2"></i>
+                    Upload Video
+                </button>
+                <div id="status" class="mt-4 text-sm text-slate-400"></div>
+            </div>
+
+            <!-- Video Display -->
+            <div class="md:col-span-2 lg:col-span-3 bg-slate-900/40 backdrop-blur-sm rounded-2xl p-8 border border-slate-800/50 shadow-lg">
+                <div class="flex items-center mb-6">
+                    <i data-lucide="play-circle" class="w-6 h-6 text-indigo-400 mr-3"></i>
+                    <h3 class="text-2xl font-bold text-slate-100">Your Viral Clip</h3>
+                </div>
+                <div class="aspect-video bg-slate-800/50 rounded-lg overflow-hidden">
+                    <video id="video" class="w-full h-full object-cover" controls poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230f172a'/%3E%3Ctext x='50' y='50' text-anchor='middle' dy='.3em' fill='%236b7280' font-size='12'%3EVideo Preview%3C/text%3E%3C/svg%3E"></video>
+                </div>
+                <div class="mt-4 flex items-center">
+                    <div class="flex items-center text-emerald-400 bg-emerald-400/10 px-3 py-1 rounded-full text-sm font-medium">
+                        <i data-lucide="check-circle" class="w-4 h-4 mr-2"></i>
+                        Ready to process
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://upload-widget.cloudinary.com/latest/global/all.js" type="text/javascript"></script>
+
+    <script type="text/javascript">
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        const el = {
+            status: document.getElementById('status'),
+            video: document.getElementById('video'),
+            apiKey: document.getElementById('apiKey'),
+            button: document.getElementById('uploadWidget'),
+            apiKeyError: document.getElementById('apiKeyError')
+        }
+
+        const app = {
+            transcriptionURL: '',
+            public_id: '',
+            waitForTranscription: async () => {
+                let attempts = 0;
+                const maxAttempts = 30;
+                const poll = () => {
+                    if (attempts >= maxAttempts) {
+                        console.log('Transcription not ready after 30 attempts');
+                        el.status.textContent = 'Transcription failed. Please try again.';
+                        el.status.className = 'text-rose-400';
+                        return;
+                    }
+                    const url = `https://res.cloudinary.com/${config.cloudName}/raw/upload/v${Date.now()}/${app.public_id}.transcript`;
+                    fetch(url)
+                        .then(response => {
+                            if (response.ok) {
+                                return response.text();
+                            } else {
+                                throw new Error('Transcription not ready');
+                            }
+                        })
+                        .then(data => {
+                            app.transcriptionURL = url;
+                            app.getTranscription(data);
+                        })
+                        .catch(() => {
+                            attempts++;
+                            setTimeout(poll, 2000);
+                        });
+                };
+                poll();
+            },
+            getTranscription: async (data) => {
+                el.status.textContent = 'Transcription ready. Analyzing for viral moments...';
+                el.status.className = 'text-indigo-400';
+                app.processTranscription(data);
+            },
+            processTranscription: async (transcription) => {
+                try {
+                    const viralMoment = await app.getViralMoment(transcription);
+                    const viralMomentURL = `https://res.cloudinary.com/${config.cloudName}/video/upload/${viralMoment}/${app.public_id}.mp4`;
+                    el.video.setAttribute('src', viralMomentURL);
+                    el.status.textContent = 'Viral clip generated successfully!';
+                    el.status.className = 'text-emerald-400';
+                    gsap.from(el.video, { opacity: 0, scale: 0.9, duration: 0.5 });
+                } catch (error) {
+                    console.log({ error });
+                    el.status.textContent = 'Failed to generate viral clip. Please try again.';
+                    el.status.className = 'text-rose-400';
+                }
+            },
+            getViralMoment: async (transcription) => {
+                const model = 'gemini-1.5-flash';
+                const endpointGemini = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
+                const prompt = `
+Role: You are a professional video editor specializing in viral content.
+Task: Analyze the transcription below and identify the most engaging, funny, or surprising segment.
+Constraints:
+1. Duration: Minimum 30 seconds, Maximum 60 seconds.
+2. Format: Return ONLY the start and end string for Cloudinary. Format: so_<start_seconds>,eo_<end_seconds>
+3. Examples: "so_10,eo_20" or "so_12.5,eo_45.2"
+4. CRITICAL: Do not use markdown, do not use quotes, do not explain. Return ONLY the raw string.
+
+Transcription:
+${transcription}`;
+
+                const headers = {
+                    'x-goog-api-key': el.apiKey.value,
+                    'Content-Type': 'application/json'
+                };
+
+                const contents = [{
+                    parts: [{
+                        text: prompt
+                    }]
+                }];
+
+                const maxRetries = 3;
+                for (let attempt = 1; attempt <= maxRetries; attempt++) {
+                    try {
+                        const response = await fetch(endpointGemini, {
+                            method: 'POST',
+                            headers,
+                            body: JSON.stringify({ contents })
+                        });
+
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+
+                        const data = await response.json();
+                        const rawText = data.candidates[0].content.parts[0].text;
+                        return rawText.replace(/```/g, '').replace(/json/g, '').trim();
+                    } catch (error) {
+                        console.log(`Attempt ${attempt} failed:`, error);
+                        if (attempt === maxRetries) {
+                            throw error;
+                        }
+                        await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, attempt - 1)));
+                    }
+                }
+            }
+        };
+
+        const config = {
+            cloudName: 'dxkyp454e',
+            uploadPreset: 'upload_nlw'
+        };
+
+        const myWidget = cloudinary.createUploadWidget(
+            config,
+            async (error, result) => {
+                if (!error && result && result.event === "success") {
+                    console.log('Done! Here is the image info: ', result.info);
+                    app.public_id = result.info.public_id;
+
+                    el.status.textContent = 'Video uploaded. Waiting for transcription...';
+                    el.status.className = 'text-indigo-400';
+
+                    try {
+                        await app.waitForTranscription();
+                    } catch (error) {
+                        console.log({ error });
+                        el.status.textContent = 'Error processing video. Please try again.';
+                        el.status.className = 'text-rose-400';
+                    }
+                }
+            }
+        );
+
+        el.button.addEventListener("click", () => {
+            if (!el.apiKey.value.trim()) {
+                el.apiKeyError.classList.remove('hidden');
+                el.apiKey.focus();
+                gsap.from(el.apiKey, { x: -10, duration: 0.3, ease: "power2.out" });
+                return;
+            }
+            el.apiKeyError.classList.add('hidden');
+            myWidget.open();
+        }, false);
+
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.from("nav", { y: -100, opacity: 0, duration: 0.8, ease: "power2.out" });
+        gsap.from("h2", { y: 50, opacity: 0, duration: 1, delay: 0.2, ease: "power2.out" });
+        gsap.from("p", { y: 30, opacity: 0, duration: 0.8, delay: 0.4, ease: "power2.out" });
+
+        gsap.utils.toArray(".bg-slate-900\\/40").forEach((element, index) => {
+            gsap.from(element, {
+                y: 50,
+                opacity: 0,
+                duration: 0.8,
+                delay: 0.6 + index * 0.1,
+                ease: "power2.out",
+                scrollTrigger: {
+                    trigger: element,
+                    start: "top 80%",
+                    toggleActions: "play none none reverse"
+                }
+            });
+        });
+    </script>
+</body>
+</html>
